@@ -28,10 +28,13 @@ def audio():
     source = sr.Microphone(sample_rate=16000)
 
     # load model
-    audio_model = whisper.load_model("base.en")    
+    # audio_model = whisper.load_model("base.en")    
+    audio_model = whisper.load_model("large-v3", device="cuda")
 
     record_timeout = 2
     phrase_timeout = 3
+    # record_timeout = 5
+    # phrase_timeout = 8
 
     transcription = ['']
 
@@ -53,6 +56,13 @@ def audio():
 
     # Cue the user that we're ready to go.
     print("Model loaded.\n")
+    print("model device:", audio_model.device, flush=True)
+
+
+    # DOMAIN_PROMPT = (
+    #     "Blue bottle, Blue box, ROS2, MoveIt, OctoMap, xArm, "
+    #     "Blue bottle, Blue box, ROS2, MoveIt, OctoMap, xArm"
+    # )
 
     while True:
         try:
@@ -77,8 +87,11 @@ def audio():
                 audio_np = np.frombuffer(audio_data, dtype=np.int16).astype(np.float32) / 32768.0
 
                 # Read the transcription.
-                result = audio_model.transcribe(audio_np, fp16=False, temperature=0.0)
+                # result = audio_model.transcribe(audio_np, fp16=False, temperature=0.0)
+                result = audio_model.transcribe(audio_np, fp16=True, temperature=0.0)
+                # result = audio_model.transcribe(audio_np, fp16=False, temperature=0.0, initial_prompt=DOMAIN_PROMPT)
                 text = result['text'].strip()
+                print(f"Transcription: {text}")
 
                 if '!!!!!' in text:
                     continue
